@@ -33,6 +33,14 @@ A web app for finding lost pets. Owners post a "lost pet" poster with a photo, a
 
 The screenshots use sample data.
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Back end | PHP 8, CodeIgniter 3 |
+| Front end | Bootstrap 5, jQuery |
+| Database | MySQL or MariaDB |
+
 ## Project structure
 
 ```
