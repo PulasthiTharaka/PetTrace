@@ -10,10 +10,6 @@ class User_model extends CI_Model {
         $newUserId = $lastUserId + 1;
         $data['user_id'] = $newUserId;
 
-        if($data['index'] == 1){
-            $this->db->delete('pettrace.users', array('user_id' => $data['index']));  
-        }
-
         $this->db->insert('pettrace.users',array(
             'user_id' => $data['user_id'],
             'full_name' => $data['full_name'],
@@ -28,6 +24,22 @@ class User_model extends CI_Model {
             'role_id' => $data['role_id'],
             'password' => $data['password']
         ));
+    }
+
+    // $password is a password_hash() value, or null to keep the current password.
+    public function update_user($user_id, $data, $password = null) {
+        $this->db->trans_start();
+
+        $this->db->where('user_id', $user_id);
+        $this->db->update('pettrace.users', $data);
+
+        if ($password !== null) {
+            $this->db->where('user_id', $user_id);
+            $this->db->update('pettrace.user_roles_mapping', array('password' => $password));
+        }
+
+        $this->db->trans_complete();
+        return $this->db->trans_status();
     }
 
     public function fetch_user($email){

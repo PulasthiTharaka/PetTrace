@@ -31,6 +31,8 @@ class Home extends CI_Controller {
     }
 
     public function signin() {
+        // "Sign Out" links to this page, so end the server session here.
+        $this->session->unset_userdata('user_id');
         $this->load->view('login_view');
     }
 

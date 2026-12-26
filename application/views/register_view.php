@@ -155,7 +155,7 @@
             formData.append('userProPic', file);
 
             $.ajax({
-                url: "http://localhost/PetTrace/index.php/User/createUser/0",
+                url: "http://localhost/PetTrace/index.php/User/createUser",
                 type: "POST",
                 cache:false,
                 data: formData,

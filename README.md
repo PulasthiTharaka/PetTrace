@@ -16,7 +16,7 @@ A web app for finding lost pets. Owners post a "lost pet" poster with a photo, a
 - Poster details: photo, breed, colour, description and the date the pet was lost
 - Sign up with a profile picture, and sign in with hashed passwords
 - User dashboard and a form for adding posters
-- Profile page with the user's own posters
+- Profile page with the user's own posters, and a form for editing the profile
 - Admin dashboard for approving new posters
 
 ## Screenshots
@@ -75,8 +75,7 @@ UPDATE pettrace.user_roles_mapping SET role_id = 1 WHERE user_id = 1;
 
 This is a learning project, so do not put it online as it is:
 
-- **Saving the Edit Profile form deletes user 1**, usually the admin, and creates a new user instead of updating the current one.
-- The server does not check who is signed in, so anyone can call the endpoints that approve posters or delete users.
+- Apart from editing a profile, the server does not check who is signed in, so anyone can call the endpoints that approve posters or delete users.
 - The Contact, Forgot password, Add Admin and Users buttons do not work yet.
 
 ## Team
@@ -85,6 +84,6 @@ This is a learning project, so do not put it online as it is:
 |---|---|
 | [Dahami Sathsarani](https://github.com/DahamiSathsarani) | Project owner and main developer |
 | Kavindu Chathuranga | Developer |
-| [Pulasthi Tharaka](https://github.com/PulasthiTharaka) | Sign-in and session fixes, work on the user dashboard, profile and add-poster pages, and PHP version fixes. Later added this README and the database script |
+| [Pulasthi Tharaka](https://github.com/PulasthiTharaka) | Sign-in and session fixes, work on the user dashboard, profile and add-poster pages, and PHP version fixes. Later fixed profile editing and added this README and the database script |
 
 CodeIgniter is used under the [MIT License](license.txt).

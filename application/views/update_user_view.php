@@ -129,11 +129,11 @@
             <input type="number" id="phone" name="phone" value="<?php echo $row['mobile'];?>"/>
           </div>
           <div>
-            <strong><label htmlFor="userProPic">Upload Profile Picture :</label></strong>
+            <strong><label htmlFor="userProPic">New Profile Picture (optional) :</label></strong>
             <input type="file" id="userProPic" name="userProPic"/>
           </div>
           <div>
-            <strong><label htmlFor="password">Password :</label></strong><br>
+            <strong><label htmlFor="password">New Password (optional) :</label></strong><br>
             <input type="text" id="password" name="password"/>
           </div>
           <div>
@@ -206,32 +206,31 @@
             var input = document.getElementById('userProPic');
             var file = input.files[0];
 
-            if (!file) {
-                alert("Please select a profile picture");
-                return;
-            }
-
             var formData = new FormData();
             formData.append('fullName', fullName);
             formData.append('email', email);
             formData.append('phone', phone);
             formData.append('password', password);
             formData.append('confirmPassword', confirmPassword);
-            formData.append('userProPic', file);
+            if (file) {
+                formData.append('userProPic', file);
+            }
 
             $.ajax({
-                url: "http://localhost/PetTrace/index.php/User/createUser/1",
+                url: "http://localhost/PetTrace/index.php/User/updateUser/<?php echo (int) $userData[0]['user_id']; ?>",
                 type: "POST",
                 cache:false,
                 data: formData,
                 contentType: false,
                 processData: false, 
                 success: function(response) {
-                    alert("Registration successful");
-                    window.location.href = "http://localhost/PetTrace/index.php/User/profile";
+                    var user = JSON.stringify(response.user);
+                    sessionStorage.setItem("userData", user);
+                    alert(response.message);
+                    window.location.href = "http://localhost/PetTrace/index.php/profile?userData=" + encodeURIComponent(user);
                 },
                 error: function(request, status, error) {
-                    alert("Registration failed");
+                    alert(request.responseJSON ? request.responseJSON.message : "Profile update failed");
                 }
             });
         }

@@ -25,7 +25,7 @@ class User extends Home {
         $this->load->view('user_view', $data);
     }
 
-    public function createUser($index){
+    public function createUser(){
         $fullName = $this->input->post('fullName');
         $email = $this->input->post('email');
         $phone = $this->input->post('phone');
@@ -57,7 +57,6 @@ class User extends Home {
                 'role_id' => 2,
                 'img_url' => $userProPic,
                 'password' => $hashedPassword,
-                'index' => $index,
             );
 
             $result = $this->User_model->create_user($user);
@@ -92,6 +91,8 @@ class User extends Home {
             $storedHashedPassword = $mapping->password;
     
             if (password_verify($password, $storedHashedPassword)) {
+                $this->session->sess_regenerate(TRUE);
+                $this->session->set_userdata('user_id', $user_id);
     
                 $response = array(
                     'success' => true,
@@ -132,6 +133,70 @@ class User extends Home {
         $data['userData'] = $result;
 
         $this->load->view('update_user_view',$data);
+    }
+
+    // Updates the signed-in user's own profile. The picture and password are optional.
+    public function updateUser($id){
+        if ((string) $this->session->userdata('user_id') !== (string) $id) {
+            return $this->profileResponse(403, 'Please sign in again to edit your profile');
+        }
+
+        $fullName = trim((string) $this->input->post('fullName'));
+        $email = trim((string) $this->input->post('email'));
+        $password = (string) $this->input->post('password');
+
+        if ($fullName === '' || $email === '') {
+            return $this->profileResponse(400, 'Full name and email are required');
+        }
+
+        if ($password !== (string) $this->input->post('confirmPassword')) {
+            return $this->profileResponse(400, 'Passwords do not match');
+        }
+
+        $this->load->model('User_model');
+        $sameEmail = $this->User_model->fetch_user($email);
+
+        if ($sameEmail && (string) $sameEmail->user_id !== (string) $id) {
+            return $this->profileResponse(400, 'This email is already in use');
+        }
+
+        $data = array(
+            'full_name' => $fullName,
+            'email' => $email,
+            'mobile' => $this->input->post('phone'),
+        );
+
+        if (!empty($_FILES['userProPic']['name'])) {
+            $config['upload_path'] = './uploads/';
+            $config['allowed_types'] = 'jpg|jpeg|png';
+            $config['max_size'] = 2048;
+            $this->load->library('upload', $config);
+
+            if (!$this->upload->do_upload('userProPic')) {
+                return $this->profileResponse(400, $this->upload->display_errors('', ''));
+            }
+
+            $data['img_url'] = $this->upload->data('file_name');
+        }
+
+        $hashedPassword = $password === '' ? null : password_hash($password, PASSWORD_DEFAULT);
+
+        if (!$this->User_model->update_user($id, $data, $hashedPassword)) {
+            return $this->profileResponse(500, 'The profile could not be saved');
+        }
+
+        return $this->profileResponse(200, 'Profile updated', $this->User_model->fetch_user($email));
+    }
+
+    private function profileResponse($status, $message, $user = null){
+        $this->output
+            ->set_status_header($status)
+            ->set_content_type('application/json')
+            ->set_output(json_encode(array(
+                'success' => $status === 200,
+                'message' => $message,
+                'user' => $user,
+            )));
     }
 
     public function deleteUser($id){
